@@ -9,7 +9,7 @@ import mimetypes
 import fcntl
 import signal
 import socket
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import List, Dict, Optional, Union, Any
 
@@ -3540,6 +3540,48 @@ async def get_history(
         return "\n".join(lines)
     except Exception as e:
         return log_and_format_error("get_history", e, chat_id=chat_id, limit=limit, topic_id=topic_id)
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(title="Get History Records", openWorldHint=True, readOnlyHint=True)
+)
+@validate_id("chat_id")
+async def get_history_records(chat_id: Union[int, str], after_id: int, limit: int = 100) -> str:
+    """
+    Get up to limit (1-100) messages with id greater than after_id, oldest first,
+    as a JSON array of {"id", "date" (ISO 8601 UTC), "text"}.
+    """
+    if type(after_id) is not int or after_id < 0 or type(limit) is not int or not 1 <= limit <= 100:
+        error_msg = (
+            f"Invalid after_id={after_id!r} or limit={limit!r}. "
+            "after_id must be a non-negative integer, limit an integer from 1 to 100."
+        )
+        return log_and_format_error(
+            "get_history_records",
+            ValidationError(error_msg),
+            prefix="VALIDATION-001",
+            user_message=error_msg,
+            after_id=after_id,
+            limit=limit,
+        )
+    try:
+        entity = await client.get_entity(chat_id)
+        messages = await client.get_messages(entity, limit=limit, min_id=after_id, reverse=True)
+        return json.dumps(
+            [
+                {
+                    "id": msg.id,
+                    "date": msg.date.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "text": msg.message or "",
+                }
+                for msg in messages
+            ],
+            ensure_ascii=False,
+        )
+    except Exception as e:
+        return log_and_format_error(
+            "get_history_records", e, chat_id=chat_id, after_id=after_id, limit=limit
+        )
 
 
 @mcp.tool(
