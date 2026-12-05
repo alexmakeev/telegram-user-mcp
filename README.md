@@ -11,7 +11,7 @@ This is a containerized fork of [chigwell/telegram-mcp](https://github.com/chigw
 A public image is built by CI on every push to `dev` and published to GHCR:
 
 ```
-ghcr.io/alexmakeev/telegram-user-mcp:latest
+ghcr.io/alexmakeev/telegram-user-mcp:dev
 ```
 
 ## Configuration (runtime only)
@@ -49,7 +49,7 @@ docker run --rm \
   -e TELEGRAM_API_ID=... \
   -e TELEGRAM_API_HASH=... \
   -e TELEGRAM_SESSION_STRING=... \
-  ghcr.io/alexmakeev/telegram-user-mcp:latest
+  ghcr.io/alexmakeev/telegram-user-mcp:dev
 ```
 
 ## License
