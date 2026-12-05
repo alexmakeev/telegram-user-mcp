@@ -8,7 +8,7 @@ This is a containerized fork of [chigwell/telegram-mcp](https://github.com/chigw
 
 ## Image
 
-A public image is built by CI on every push to `main` and published to GHCR:
+A public image is built by CI on every push to `dev` and published to GHCR:
 
 ```
 ghcr.io/alexmakeev/telegram-user-mcp:latest
